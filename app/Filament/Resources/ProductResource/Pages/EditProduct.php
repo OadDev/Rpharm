@@ -19,7 +19,10 @@ class EditProduct extends EditRecord
 
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        $data['category_id'] = $data['categories'][0] ?? $this->record->category_id;
+        // A multi-select relationship field is not dehydrated into $data (Filament
+        // syncs the pivot rows itself), so read it from the form's raw state.
+        $data['category_id'] = collect($this->data['categories'] ?? [])->first()
+            ?? $this->record->category_id;
 
         return $data;
     }
