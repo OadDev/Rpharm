@@ -12,7 +12,9 @@ class CreateProduct extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        $data['category_id'] = $data['categories'][0] ?? null;
+        // A multi-select relationship field is not dehydrated into $data (Filament
+        // saves the pivot rows itself after create), so read it from raw state.
+        $data['category_id'] = collect($this->data['categories'] ?? [])->first();
 
         return $data;
     }
